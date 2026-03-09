@@ -49,7 +49,6 @@ class Appointment(models.Model):
         return f"{self.client.email} - {self.provider.business_name} on {self.date}"
     
     def save(self, *args, **kwargs):
-        """Auto-calculate end_time from service duration"""
         if self.service and self.start_time and self.date:
             start_datetime = datetime.combine(self.date, self.start_time)
             end_datetime = start_datetime + timedelta(minutes=self.service.duration)
