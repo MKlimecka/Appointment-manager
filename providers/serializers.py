@@ -34,3 +34,8 @@ class ProviderCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Provider
         fields = ['business_name', 'description', 'address']
+
+class ServiceCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Service
+        fields = ['name', 'description', 'provider']

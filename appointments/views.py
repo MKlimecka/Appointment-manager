@@ -32,7 +32,7 @@ class AppointmentViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(client=self.request.user)
     
-    # PUT /api/appointments/1/confirm/
+    #Custom endpoint: PUT /api/appointments/1/confirm/
     @action(detail=True, methods=['put'])
     def confirm(self, request, pk=None):
         appointment = self.get_object()
@@ -48,7 +48,7 @@ class AppointmentViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(appointment)
         return Response(serializer.data)
     
-    # PUT /api/appointments/1/cancel/
+    #Custom endpoint: PUT /api/appointments/1/cancel/
     @action(detail=True, methods=['put'])
     def cancel(self, request, pk=None):
         """Cancel appointment (client or provider)"""
@@ -68,7 +68,7 @@ class AppointmentViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(appointment)
         return Response(serializer.data)
     
-    # PUT /api/appointments/1/complete/
+    #Custom endpoint: PUT /api/appointments/1/complete/
     @action(detail=True, methods=['put'])
     def complete(self, request, pk=None):
 
@@ -86,7 +86,7 @@ class AppointmentViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(appointment)
         return Response(serializer.data)
     
-    # GET /api/appointments/upcoming/
+    #Custom endpoint: GET /api/appointments/upcoming/
     @action(detail=False, methods=['get'])
     def upcoming(self, request):
         from datetime import date
@@ -99,7 +99,7 @@ class AppointmentViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(appointments, many=True)
         return Response(serializer.data)
     
-    # GET /api/appointments/past/
+    #Custom endpoint: GET /api/appointments/past/
     @action(detail=False, methods=['get'])
     def past(self, request):
         from datetime import date
