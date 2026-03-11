@@ -3,6 +3,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from django_filters.rest_framework import DjangoFilterBackend
+from .utils import generate_time_slots
 from .models import Provider, Service, WorkingHours
 from .serializers import (
     ProviderSerializer, 
@@ -11,6 +12,62 @@ from .serializers import (
     ServiceCreateSerializer,
     WorkingHoursSerializer
 )
+ 
+
+
+class ProviderViewSet(viewsets.ModelViewSet):
+    queryset = Provider.objects.filter(is_active=True)
+    serializer_class = ProviderSerializer
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['name', 'description']
+    
+    def get_permissions(self):
+        if self.action in ['list', 'retrieve']:
+            return [AllowAny()]
+        return [IsAuthenticated()]
+    
+    def get_serializer_class(self):
+        if self.action == 'create':
+            return ProviderCreateSerializer
+        return ProviderSerializer
+    
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+    
+    @action(detail=True, methods=['get'])
+    def services(self, request, pk=None):
+        provider = self.get_object()
+        services = provider.services.filter(is_active=True)
+        serializer = ServiceSerializer(services, many=True)
+        return Response(serializer.data)
+    
+    @action(detail=True, methods=['get'])
+    def available_slots(self, request, pk=None):
+        provider = self.get_object()
+        date = request.query_params.get('date')
+        service_id = request.query_params.get('service_id')
+        
+        if not date or not service_id:
+            return Response(
+                {'error': 'date and service_id are required'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        try:
+            slots = generate_time_slots(provider, date, service_id)
+        except ValueError as e:
+            return Response(
+                {'error': str(e)},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        return Response({
+            'provider': provider.name,
+            'date': date,
+            'service_id': service_id,
+            'slots': slots
+        })
+
 
 class ServiceViewSet(viewsets.ModelViewSet):
     queryset = Service.objects.filter(is_active=True)
@@ -50,54 +107,6 @@ class ServiceViewSet(viewsets.ModelViewSet):
         
         return queryset
 
-
-class ProviderViewSet(viewsets.ModelViewSet):
-    queryset = Provider.objects.filter(is_active=True)
-    serializer_class = ProviderSerializer
-    filter_backends = [filters.SearchFilter]
-    search_fields = ['name', 'description']
-    
-    def get_permissions(self):
-        if self.action in ['list', 'retrieve']:
-            return [AllowAny()]
-        return [IsAuthenticated()]
-    
-    def get_serializer_class(self):
-        if self.action == 'create':
-            return ProviderCreateSerializer
-        return ProviderSerializer
-    
-    def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
-    
-    
-    @action(detail=True, methods=['get'])
-    def services(self, request, pk=None):
-        provider = self.get_object()
-        services = provider.services.filter(is_active=True)
-        serializer = ServiceSerializer(services, many=True)
-        return Response(serializer.data)
-    
-    @action(detail=True, methods=['get'])
-    def available_slots(self, request, pk=None):
-        provider = self.get_object()
-        date = request.query_params.get('date')
-        service_id = request.query_params.get('service_id')
-        
-        if not date or not service_id:
-            return Response(
-                {'error': 'date and service_id are required'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        
-        slots = []
-        
-        return Response({
-            'provider': provider.business_name,
-            'date': date,
-            'service_id': service_id,
-            'slots': slots
-        })
 
 class WorkingHoursViewSet(viewsets.ModelViewSet):
     queryset = WorkingHours.objects.filter(is_active=True)
