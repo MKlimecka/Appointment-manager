@@ -3,7 +3,7 @@ from django.conf import settings
 
 class Provider(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
-    business_name = models.CharField(max_length=255)
+    name = models.CharField(max_length=255)
     description = models.TextField(blank=True)
     address = models.CharField(max_length=500, blank=True)
     is_active = models.BooleanField(default=True)
@@ -38,7 +38,7 @@ class WorkingHours(models.Model):
         verbose_name_plural = 'Working Hours'
     
     def __str__(self):
-        return f"{self.provider.business_name} - {self.get_day_of_week_display()}"
+        return f"{self.provider.name} - {self.get_day_of_week_display()}"
 
 
 class Service(models.Model):
@@ -54,4 +54,4 @@ class Service(models.Model):
     is_active = models.BooleanField(default=True)
     
     def __str__(self):
-        return f"{self.name} - {self.provider.business_name}"
+        return f"{self.name} - {self.provider.name}"

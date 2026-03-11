@@ -3,9 +3,9 @@ from .models import Provider, Service, WorkingHours
 
 @admin.register(Provider)
 class ProviderAdmin(admin.ModelAdmin):
-    list_display = ['business_name', 'user', 'is_active', 'created_at']
+    list_display = ['name', 'user', 'is_active', 'created_at']
     list_filter = ['is_active', 'created_at']
-    search_fields = ['business_name', 'user__email']
+    search_fields = ['name', 'user__email']
 
 @admin.register(Service)
 class ServiceAdmin(admin.ModelAdmin):

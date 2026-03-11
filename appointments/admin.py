@@ -5,5 +5,5 @@ from .models import Appointment
 class AppointmentAdmin(admin.ModelAdmin):
     list_display = ['client', 'provider', 'service', 'date', 'start_time', 'status']
     list_filter = ['status', 'date', 'provider']
-    search_fields = ['client__email', 'provider__business_name']
+    search_fields = ['client__email', 'provider__name']
     date_hierarchy = 'date'

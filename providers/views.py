@@ -55,7 +55,7 @@ class ProviderViewSet(viewsets.ModelViewSet):
     queryset = Provider.objects.filter(is_active=True)
     serializer_class = ProviderSerializer
     filter_backends = [filters.SearchFilter]
-    search_fields = ['business_name', 'description']
+    search_fields = ['name', 'description']
     
     def get_permissions(self):
         if self.action in ['list', 'retrieve']:
@@ -69,6 +69,7 @@ class ProviderViewSet(viewsets.ModelViewSet):
     
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
+    
     
     @action(detail=True, methods=['get'])
     def services(self, request, pk=None):
