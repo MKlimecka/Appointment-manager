@@ -10,7 +10,7 @@ class Provider(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return self.business_name
+        return self.name
 
 class WorkingHours(models.Model):
     class DayOfWeek(models.IntegerChoices):
