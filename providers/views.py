@@ -22,7 +22,7 @@ class ProviderViewSet(viewsets.ModelViewSet):
     search_fields = ['name', 'description']
     
     def get_permissions(self):
-        if self.action in ['list', 'retrieve']:
+        if self.action in ['list', 'retrieve', 'services', 'available_slots']:
             return [AllowAny()]
         return [IsAuthenticated()]
     
