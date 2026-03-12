@@ -93,7 +93,7 @@ class Command(BaseCommand):
                 service = Service.objects.create(
                     provider=provider,
                     name=name,
-                    description=f"{name} wykonywana profesjonalną kosmetyką",
+                    description=f"{name} z użyciem profesjonalnej kosmetyki",
                     duration=duration,
                     price=price
                 )
